@@ -32,6 +32,12 @@ export interface UsersResponse {
   limit: number;
 }
 
+export type SortField = 'lastName' | 'age';
+export type SortOrder = 'asc' | 'desc';
+
 export interface UsersQueryArgs {
   page: number;
+  q: string;
+  sortBy?: SortField;
+  order?: SortOrder;
 }
