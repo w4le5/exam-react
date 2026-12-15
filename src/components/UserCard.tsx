@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import type { User } from '../api/types';
+import { FavoriteButton } from './FavoriteButton';
 import { Avatar } from './Avatar';
 
 export function UserCard({ user }: { user: User }) {
@@ -21,6 +22,7 @@ export function UserCard({ user }: { user: User }) {
         <p className="card__dept">{user.company.department}</p>
         <p className="card__email">{user.email}</p>
       </Link>
+      <FavoriteButton user={user} />
     </article>
   );
 }

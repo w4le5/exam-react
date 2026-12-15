@@ -3,6 +3,7 @@ import { useGetUserQuery } from '../api/api';
 import { isNotFound } from '../api/errors';
 import type { User } from '../api/types';
 import { Avatar } from '../components/Avatar';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { ErrorMessage, Loader } from '../components/Status';
 import { NotFound } from './NotFoundPage';
 
@@ -46,6 +47,7 @@ function UserDetails({ user }: { user: User }) {
           <p className="muted">
             {c.title} · {c.department}
           </p>
+          <FavoriteButton user={user} />
         </div>
       </div>
       <dl className="details__list">
