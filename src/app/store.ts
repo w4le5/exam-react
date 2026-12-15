@@ -12,10 +12,12 @@ import {
 import { storage } from './storage';
 import { api } from '../api/api';
 import favorites from '../features/favorites/favoritesSlice';
+import auth from '../features/auth/authSlice';
 
 const rootReducer = combineReducers({
   [api.reducerPath]: api.reducer,
   favorites,
+  auth,
 });
 
 const persistedReducer = persistReducer(
@@ -23,7 +25,7 @@ const persistedReducer = persistReducer(
     key: 'root',
     storage,
     // кэш RTK Query не сохраняем
-    whitelist: ['favorites'],
+    whitelist: ['favorites', 'auth'],
   },
   rootReducer,
 );

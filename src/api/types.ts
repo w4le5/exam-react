@@ -41,3 +41,26 @@ export interface UsersQueryArgs {
   sortBy?: SortField;
   order?: SortOrder;
 }
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  image: string;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  image: string;
+}
