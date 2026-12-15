@@ -64,3 +64,14 @@ export interface AuthUser {
   lastName: string;
   image: string;
 }
+
+export interface NewUser {
+  firstName: string;
+  lastName: string;
+  email: string;
+  age: number;
+  company: { department: string };
+}
+
+/** Ответ /users/add: сервер возвращает присланные поля + id */
+export type AddUserResponse = NewUser & { id: number };

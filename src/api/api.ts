@@ -1,8 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type {
+  AddUserResponse,
   AuthUser,
   LoginRequest,
   LoginResponse,
+  NewUser,
   User,
   UsersQueryArgs,
   UsersResponse,
@@ -58,6 +60,9 @@ export const api = createApi({
       query: () => 'auth/me',
       providesTags: ['Me'],
     }),
+    addUser: build.mutation<AddUserResponse, NewUser>({
+      query: (body) => ({ url: 'users/add', method: 'POST', body }),
+    }),
   }),
 });
 
@@ -66,4 +71,5 @@ export const {
   useGetUserQuery,
   useLoginMutation,
   useGetMeQuery,
+  useAddUserMutation,
 } = api;

@@ -31,6 +31,7 @@ export function Header() {
         <NavLink to="/favorites">
           Избранное <span className="badge">{favCount}</span>
         </NavLink>
+        {token && <NavLink to="/users/new">+ Добавить</NavLink>}
       </nav>
       <div className="header__user">
         {token ? (

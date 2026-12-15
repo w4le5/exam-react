@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PAGE_SIZE, useGetUsersQuery } from '../api/api';
 import type { SortField, SortOrder } from '../api/types';
+import { useAppSelector } from '../app/hooks';
 import { useDebounce } from '../hooks/useDebounce';
 import { UserCard } from '../components/UserCard';
 import { Pagination } from '../components/Pagination';
@@ -82,13 +83,17 @@ export function UsersPage() {
     order,
   });
 
+  // созданные локально записи — первыми на первой странице без поиска
+  const created = useAppSelector((s) => s.created.items);
+  const showCreated = page === 1 && !q;
+
   let content;
   if (isError) {
     content = <ErrorMessage onRetry={refetch} />;
   } else if (!data) {
     content = <Loader />;
   } else {
-    const users = data.users;
+    const users = showCreated ? [...created, ...data.users] : data.users;
     const totalPages = Math.ceil(data.total / PAGE_SIZE);
     content =
       users.length === 0 && !isFetching ? (

@@ -2,6 +2,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { useGetUserQuery } from '../api/api';
 import { isNotFound } from '../api/errors';
 import type { User } from '../api/types';
+import { useAppSelector } from '../app/hooks';
 import { Avatar } from '../components/Avatar';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { ErrorMessage, Loader } from '../components/Status';
@@ -69,12 +70,18 @@ export function UserPage() {
   const id = Number(rawId);
   const validId = Number.isInteger(id) && id > 0;
 
+  // сначала ищем среди созданных локально (на сервере их нет)
+  const createdUser = useAppSelector((s) =>
+    s.created.items.find((u) => u.id === id),
+  );
+
   const { data, error, isLoading, isError, refetch } = useGetUserQuery(id, {
-    skip: !validId,
+    skip: !validId || Boolean(createdUser),
   });
 
   let content;
-  if (!validId || isNotFound(error)) content = <NotFound text="Сотрудник не найден" />;
+  if (createdUser) content = <UserDetails user={createdUser} />;
+  else if (!validId || isNotFound(error)) content = <NotFound text="Сотрудник не найден" />;
   else if (isError) content = <ErrorMessage onRetry={refetch} />;
   else if (isLoading || !data) content = <Loader />;
   else content = <UserDetails user={data} />;
