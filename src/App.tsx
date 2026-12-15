@@ -1,4 +1,5 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
+import { Header } from './components/Header';
 import { UsersPage } from './pages/UsersPage';
 import { UserPage } from './pages/UserPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -6,9 +7,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 export default function App() {
   return (
     <>
-      <header className="header">
-        <Link to="/" className="header__logo">Сотрудники</Link>
-      </header>
+      <Header />
       <main className="container">
         <Routes>
           <Route path="/" element={<UsersPage />} />

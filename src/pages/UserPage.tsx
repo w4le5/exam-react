@@ -1,32 +1,86 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useGetUserQuery } from '../api/api';
-import { NotFoundPage } from './NotFoundPage';
+import { isNotFound } from '../api/errors';
+import type { User } from '../api/types';
+import { Avatar } from '../components/Avatar';
+import { ErrorMessage, Loader } from '../components/Status';
+import { NotFound } from './NotFoundPage';
+
+function BackLink() {
+  const location = useLocation();
+  const state: unknown = location.state;
+  const from =
+    typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string'
+      ? state.from
+      : '/';
+  return (
+    <Link to={from} className="back-link">
+      ← Назад к списку
+    </Link>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string | number }) {
+  return (
+    <>
+      <dt>{label}</dt>
+      <dd>{value === '' ? '—' : value}</dd>
+    </>
+  );
+}
+
+function UserDetails({ user }: { user: User }) {
+  const { address: a, company: c } = user;
+  const address = [a.address, a.city, a.state, a.postalCode, a.country]
+    .filter(Boolean)
+    .join(', ');
+
+  return (
+    <article className="details">
+      <div className="details__head">
+        <Avatar src={user.image} alt={`${user.firstName} ${user.lastName}`} size={128} />
+        <div>
+          <h1>
+            {user.firstName} {user.lastName}
+          </h1>
+          <p className="muted">
+            {c.title} · {c.department}
+          </p>
+        </div>
+      </div>
+      <dl className="details__list">
+        <Row label="Email" value={user.email} />
+        <Row label="Телефон" value={user.phone} />
+        <Row label="Возраст" value={user.age} />
+        <Row label="Адрес" value={address} />
+        <Row label="Компания" value={c.name} />
+        <Row label="Должность" value={c.title} />
+        <Row label="Отдел" value={c.department} />
+        <Row label="Университет" value={user.university} />
+      </dl>
+    </article>
+  );
+}
 
 export function UserPage() {
-  const id = Number(useParams().id);
+  const { id: rawId } = useParams();
+  const id = Number(rawId);
   const validId = Number.isInteger(id) && id > 0;
-  // «/users/abc» — даже не ходим на сервер
-  const { data: u, isLoading, error } = useGetUserQuery(id, { skip: !validId });
 
-  if (!validId) return <NotFoundPage />;
-  if (isLoading) return <p className="status">Загрузка…</p>;
-  if (error && 'status' in error && error.status === 404) {
-    return <NotFoundPage />;
-  }
-  if (error || !u) return <p className="status status--error">Не удалось загрузить данные</p>;
+  const { data, error, isLoading, isError, refetch } = useGetUserQuery(id, {
+    skip: !validId,
+  });
+
+  let content;
+  if (!validId || isNotFound(error)) content = <NotFound text="Сотрудник не найден" />;
+  else if (isError) content = <ErrorMessage onRetry={refetch} />;
+  else if (isLoading || !data) content = <Loader />;
+  else content = <UserDetails user={data} />;
 
   return (
     <section>
-      <Link to="/">← Назад к списку</Link>
-      <div className="details">
-        <img src={u.image} alt="" width={128} height={128} className="avatar" />
-        <h1>{u.firstName} {u.lastName}</h1>
-        <p>Телефон: {u.phone}</p>
-        <p>Возраст: {u.age}</p>
-        <p>Адрес: {u.address.address}, {u.address.city}, {u.address.country}</p>
-        <p>Компания: {u.company.name}, {u.company.title} ({u.company.department})</p>
-        <p>Университет: {u.university}</p>
-      </div>
+      <BackLink />
+      {content}
     </section>
   );
 }

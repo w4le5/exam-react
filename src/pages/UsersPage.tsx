@@ -1,26 +1,29 @@
-import { Link } from 'react-router-dom';
 import { useGetUsersQuery } from '../api/api';
+import { UserCard } from '../components/UserCard';
+import { ErrorMessage, Loader } from '../components/Status';
 
 export function UsersPage() {
-  const { data, isLoading, isError } = useGetUsersQuery();
+  const { data, isError, refetch } = useGetUsersQuery();
 
-  if (isLoading) return <p className="status">Загрузка…</p>;
-  if (isError || !data) return <p className="status status--error">Не удалось загрузить данные</p>;
+  let content;
+  if (isError) {
+    content = <ErrorMessage onRetry={refetch} />;
+  } else if (!data) {
+    content = <Loader />;
+  } else {
+    content = (
+      <div className="grid">
+        {data.users.map((u) => (
+          <UserCard key={u.id} user={u} />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <section>
       <h1>Сотрудники</h1>
-      <div className="grid">
-        {data.users.map((u) => (
-          <Link key={u.id} to={`/users/${u.id}`} className="card">
-            <img src={u.image} alt="" width={96} height={96} className="avatar" />
-            <h3>{u.firstName} {u.lastName}</h3>
-            <p>{u.company.title}</p>
-            <p>{u.company.department}</p>
-            <p>{u.email}</p>
-          </Link>
-        ))}
-      </div>
+      {content}
     </section>
   );
 }
