@@ -31,3 +31,7 @@ export interface UsersResponse {
   skip: number;
   limit: number;
 }
+
+export interface UsersQueryArgs {
+  page: number;
+}
